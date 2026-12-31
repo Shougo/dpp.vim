@@ -807,6 +807,8 @@ The following plugins will not be merged to prevent merge problems
 - uses |dpp-ext-installer-action-build|
 - uses |dpp-plugin-option-hook_post_update|
 - uses |dpp-plugin-option-if|
+- has "go.mod" in the plugin directory (a Go module cannot be built from the
+  merged directory)
 
 ==============================================================================
 EXTS                                                                *dpp-exts*

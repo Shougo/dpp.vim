@@ -31,6 +31,7 @@ import type { Denops } from "@denops/std";
 import * as fn from "@denops/std/function";
 import * as vars from "@denops/std/variable";
 
+import { existsSync } from "@std/fs/exists";
 import { dirname } from "@std/path/dirname";
 import { extname } from "@std/path/extname";
 import { join } from "@std/path/join";
@@ -723,7 +724,11 @@ function initPlugin(plugin: Plugin, basePath: string, hasLua: boolean): Plugin {
           "local",
           "if",
           "hook_post_update",
-        ].filter((key) => key in plugin).length <= 0;
+        ].filter((key) => key in plugin).length <= 0 &&
+      // A plugin may build its Go module where it is: it cannot be built in
+      // the merged directory, which has no go.mod, and whose files are links,
+      // which Go does not embed.
+      !existsSync(join(plugin.path, "go.mod"));
   }
 
   // hooks
@@ -1029,4 +1034,23 @@ Deno.test("initPlugin", () => {
       lua_add: "foo",
     },
   );
+});
+
+Deno.test("initPlugin: a plugin with go.mod is not merged", () => {
+  const dir = Deno.makeTempDirSync();
+  try {
+    Deno.writeTextFileSync(join(dir, "go.mod"), "module example.com/foo\n");
+    assertEquals(
+      initPlugin({ name: "foo", path: dir }, "base", false).merged,
+      false,
+    );
+    // But when it is asked.
+    assertEquals(
+      initPlugin({ name: "foo", path: dir, merged: true }, "base", false)
+        .merged,
+      true,
+    );
+  } finally {
+    Deno.removeSync(dir, { recursive: true });
+  }
 });
