@@ -643,6 +643,8 @@ export class DppImpl implements Dpp {
       "deno.jsonc",
       "doc",
       "ftdetect",
+      "go.mod",
+      "go.sum",
       "import_map.json",
       "import_map.jsonc",
     ];
